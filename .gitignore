@@ -1,0 +1,4 @@
+node_modules/
+worker/.wrangler/
+.dev.vars
+worker/.admin.json

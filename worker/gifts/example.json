@@ -1,0 +1,4 @@
+{
+  "name": "Moonlit weeper",
+  "genome": { "len": 14, "decay": 0.74, "depth": 5, "branches": 3, "angle": 0.7, "droop": 1.5, "leader": true, "th": 3, "bark": "ash", "leaf": "silver", "leafCount": 4, "leafSpread": 1.2, "flower": "white", "flowerChance": 0.4, "glow": true }
+}

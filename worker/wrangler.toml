@@ -1,0 +1,19 @@
+name = "graftling-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "graftling"
+database_id = "PASTE-THE-ID-FROM-wrangler-d1-create-HERE"
+
+[vars]
+# The Google sign-in client ID (not a secret). Paste it here and into index.html's graftling-google-client meta tag.
+# Guest gardens are only deleted once this is set, so guests always have a way to keep theirs.
+GOOGLE_CLIENT_ID = ""
+# Guest gardens (not signed in) are deleted after this many days without being opened.
+GUEST_DAYS = "7"
+
+# Once a day: delete expired guest gardens.
+[triggers]
+crons = ["0 4 * * *"]

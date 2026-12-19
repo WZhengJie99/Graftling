@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="graftling-api" content="">
+<meta name="graftling-google-client" content="">
+<title>Graftling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Silkscreen&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Graftling</h1>
+      <div class="dim" id="sync">Loading…</div>
+    </div>
+    <div class="pills">
+      <button class="pill" id="dew-pill" type="button" data-help="dew" title="What is dew?"><span class="dot dew"></span><span class="wide-only">Dew</span> <b id="dew">0</b></button>
+      <button class="pill" id="embed-btn" type="button" title="Put your garden on a website"><span class="embed-icon" aria-hidden="true">&lt;/&gt;</span><span class="wide-only">Embed</span></button>
+      <button class="pill icon-btn" id="keep-btn" type="button" title="Your account" aria-label="Your account: sign in to keep your garden safe"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 2h4v1h1v4h-1v1H6V7H5V3h1V2Zm-2 8h8v1h1v3H3v-3h1v-1Z"/></svg><span class="nudge" id="keep-dot" hidden></span></button>
+      <button class="pill help-btn" type="button" data-help="top" aria-label="How to play" title="How to play">?</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="panel scene">
+      <canvas id="garden" width="400" height="250" role="img" aria-label="Your garden: a floating island with spots for plants"></canvas>
+    </section>
+    <section class="panel side" id="plant-panel" aria-live="polite"></section>
+    <section class="panel trayp">
+      <div class="panel-row"><p class="label">Seed tray <span class="dim" id="tray-count"></span></p><button type="button" class="mini" id="herb-btn">Herbarium</button></div>
+      <div class="tray" id="tray"></div>
+      <div class="panel-row tray-foot"><p class="dim tray-note" id="tray-note"></p><span class="tray-pages" id="tray-pages" hidden><button type="button" class="mini" id="tray-prev" aria-label="Previous seeds">‹</button><span class="dim" id="tray-page"></span><button type="button" class="mini" id="tray-next" aria-label="More seeds">›</button></span><button type="button" class="mini" id="tray-buy"></button></div>
+    </section>
+  </main>
+</div>
+<dialog id="help" aria-labelledby="help-title">
+  <div class="panel-head"><h2 id="help-title">How to play</h2><button type="button" class="close" data-close aria-label="Close">✕</button></div>
+  <div id="help-body"></div>
+  <p class="dim small-print"><a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+</dialog>
+<dialog id="embed" aria-labelledby="embed-title">
+  <div class="panel-head"><h2 id="embed-title">Put your garden on a website</h2><button type="button" class="close" data-close aria-label="Close">✕</button></div>
+  <p class="dim">Visitors see your garden as it grows and can water it for you. They can't change anything else.</p>
+  <label class="field">Show <select id="embed-show"></select></label>
+  <textarea id="embed-code" readonly rows="3" spellcheck="false" aria-label="Embed code"></textarea>
+  <div class="panel-row">
+    <p class="dim" id="embed-note" aria-live="polite"></p>
+    <button type="button" class="primary" id="embed-copy">Copy code</button>
+  </div>
+</dialog>
+<dialog id="acct" aria-labelledby="acct-title">
+  <div class="panel-head"><h2 id="acct-title">Your account</h2><button type="button" class="close" data-close aria-label="Close">✕</button></div>
+  <p class="dim" id="acct-status"></p>
+  <div id="acct-google" class="google-slot"></div>
+  <div id="acct-player" hidden>
+    <p class="label">Player ID</p>
+    <div class="keep-row"><code id="acct-pid"></code><button type="button" id="acct-pid-copy">Copy</button></div>
+    <p class="dim small-print">For a gift or help, email us this ID from the address you sign in with.</p>
+  </div>
+  <p class="dim small-print">We store your Google account's ID and email only to find your garden and confirm it's you. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+  <div class="keep-row end"><button type="button" id="acct-signout" hidden>Sign out on this device</button><button type="button" class="danger" id="acct-delete">Delete my garden…</button></div>
+  <p class="dim" id="acct-note" aria-live="polite"></p>
+  <div class="keep-row" id="acct-confirm" hidden>
+    <button type="button" class="primary" id="acct-yes"></button>
+    <button type="button" id="acct-no">Cancel</button>
+  </div>
+</dialog>
+<dialog id="herbarium" aria-labelledby="herb-title">
+  <div class="panel-head"><h2 id="herb-title">Herbarium</h2><span class="dim" id="herb-count"></span><button type="button" class="close" data-close aria-label="Close">✕</button></div>
+  <div class="herb-grid" id="herb-grid"></div>
+  <div class="panel-row" id="herb-nav" hidden>
+    <button type="button" id="herb-prev">‹ Back</button><span class="dim" id="herb-page"></span><button type="button" id="herb-next">Next ›</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="blocker" id="blocker" role="alertdialog" aria-labelledby="blocker-title" aria-describedby="blocker-text" hidden>
+  <div class="panel"><h2 id="blocker-title"></h2><p class="dim" id="blocker-text"></p><button type="button" class="primary" id="blocker-retry">Try again</button></div>
+</div>
+<script src="src/rng.js"></script>
+<script src="src/catalogue.js"></script>
+<script src="src/genome.js"></script>
+<script src="src/plant.js"></script>
+<script src="src/rules.js"></script>
+<script src="src/render.js"></script>
+<script src="src/store.js"></script>
+<script src="src/api.js"></script>
+<script src="src/game.js"></script>
+<script src="src/account.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

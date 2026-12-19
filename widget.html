@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="graftling-api" content="">
+<title>Graftling widget</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/widget.css">
+</head>
+<body>
+<div class="w">
+  <div>
+    <h1 id="w-name">Loading…</h1>
+    <div class="dim" id="w-stage"></div>
+  </div>
+  <canvas id="w-canvas" width="120" height="120" role="img" aria-label="A garden on a floating island"></canvas>
+  <div class="row">
+    <button class="primary" id="w-water">Water</button>
+    <a class="btn" id="w-open" href="./" target="_blank" rel="noopener">Open garden ↗</a>
+  </div>
+  <div class="dim foot"><span id="w-dew"></span><span id="w-sync"></span></div>
+</div>
+<script src="src/rng.js"></script>
+<script src="src/catalogue.js"></script>
+<script src="src/genome.js"></script>
+<script src="src/plant.js"></script>
+<script src="src/rules.js"></script>
+<script src="src/render.js"></script>
+<script src="src/store.js"></script>
+<script src="src/api.js"></script>
+<script src="src/game.js"></script>
+<script src="src/widget.js"></script>
+</body>
+</html>
