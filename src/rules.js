@@ -17,6 +17,7 @@
     const TRAY_SIZES = [12, 18, 24, 36, 48]; /* the seed tray grows with dew */
     const TRAY_COST = [250, 600, 1200, 2500];  /* dew for the 2nd, 3rd, … size */
     const WATER_DEW = 3;             /* bonus for watering a dry plant */
+    const WATER_GAP_MS = 1 * MIN;    /* a plant can't be watered again this soon (each watering is a save) */
     const COMPOST_DEW = 5;
     /* ages after a plant is fully grown: more detail and more dew. The last one is named after its shape ("World tree"). */
     const AGES = [
@@ -151,7 +152,7 @@
       },
       water(s, t, a) {
         const p = s.plots[spot(a.plot)];
-        if (!p) return false;
+        if (!p || justWatered(p, t)) return false;
         if (isDry(p, t)) s.dew += WATER_DEW;
         p.moistUntil = t + MOIST_MS;
       },
@@ -209,6 +210,9 @@
       }
     };
 
+    /* watered (by anyone) under WATER_GAP_MS ago */
+    function justWatered(p, t) { return p.moistUntil - t > MOIST_MS - WATER_GAP_MS; }
+
     /* a visitor watered the garden through an embed (server only, never a player action) */
     function visit(s, t) {
       advanceState(s, t);
@@ -240,12 +244,12 @@
       speed: speed, DAY_MS: DAY, MOIST_MS: MOIST_MS, TRAY_SIZES: TRAY_SIZES, SPOTS: SPOTS, ACTIONS: Object.keys(ACTIONS),
       /* real-time numbers for the help text (not scaled by speed) */
       RULES: {
-        moistHours: MOIST_MS * speed / 3600000, dryRate: DRY_RATE, dewMinutes: DEW_MS * speed / 60000, pollenMinutes: POLLEN_MS * speed / 60000,
+        moistHours: MOIST_MS * speed / 3600000, waterGapMinutes: WATER_GAP_MS * speed / 60000, dryRate: DRY_RATE, dewMinutes: DEW_MS * speed / 60000, pollenMinutes: POLLEN_MS * speed / 60000,
         waterDew: WATER_DEW, compostDew: COMPOST_DEW, trayStart: TRAY_SIZES[0], trayBiggest: TRAY_SIZES[TRAY_SIZES.length - 1], spots: SPOTS.length, startSpots: START_SPOTS,
         ages: AGES.map((a) => ({ name: a.name, days: a.at * speed / 86400000, dew: a.dew })), sizeMax: SIZE_MAX
       },
       newGarden: newGarden, migrate: migrate, advanceState: advanceState, apply: apply, visit: visit, gift: gift,
-      ageOf: ageOf, isDry: isDry, canPollinate: canPollinate, isOpen: isOpen, trayMax: trayMax, trayCost: trayCost, unlockCost: unlockCost
+      ageOf: ageOf, isDry: isDry, justWatered: justWatered, canPollinate: canPollinate, isOpen: isOpen, trayMax: trayMax, trayCost: trayCost, unlockCost: unlockCost
     };
   }
 

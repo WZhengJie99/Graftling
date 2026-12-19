@@ -14,6 +14,7 @@ const VISIT_COOLDOWN_MS = 10 * 60 * 1000; /* visitors can water a garden once pe
 const RETRIES = 4;                        /* tries when two requests change the same garden at once */
 const GOOGLE_JWKS = 'https://www.googleapis.com/oauth2/v3/certs';
 const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
+const TURNSTILE_VERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -50,6 +51,13 @@ async function readJson(request) {
   try { return { body: JSON.parse(text || '{}') || {} }; } catch (e) { return { error: json({ error: 'bad json' }, 400) }; }
 }
 
+/* per-IP rate limits (wrangler.toml [[ratelimits]]). Missing binding (e.g. a local test) → no limit. */
+async function tooFast(limiter, request) {
+  if (!limiter) return false;
+  const { success } = await limiter.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });  return !success;
+}
+const slowDown = () => json({ error: 'too many requests' }, 429, { 'Retry-After': '10' });
+
 /* the rules at this server's speed (SPEED is for local testing only) */
 let rulesCache = null;
 function rulesFor(env) {
@@ -78,8 +86,27 @@ async function authorised(env, secret) {
 
 /* ---------- gardens ---------- */
 
-/* a new guest garden and its first key */
-async function create(env) {
+/* Turnstile: true when the browser's token is genuine (or the check isn't switched on: no TURNSTILE_SECRET) */
+async function isHuman(env, request, token) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (!token || typeof token !== 'string' || token.length > 2048) return false;
+  const form = new FormData();
+  form.append('secret', env.TURNSTILE_SECRET);
+  form.append('response', token);
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (ip) form.append('remoteip', ip);
+  try {
+    const res = await fetch(TURNSTILE_VERIFY, { method: 'POST', body: form });
+    const out = await res.json();
+    return !!out.success && (!out.action || out.action === 'new-garden');
+  } catch (e) { return false; }
+}
+
+/* a new guest garden and its first key. Body: {turnstile} */
+async function create(env, request) {
+  const { body, error } = await readJson(request);
+  if (error) return error;
+  if (!(await isHuman(env, request, body.turnstile))) return json({ error: 'human check failed' }, 403);
   const t = Date.now(), publicId = newPublicId(), secret = newSecret();
   const s = rulesFor(env).newGarden(t);
   await env.DB.batch([
@@ -278,8 +305,13 @@ export default {
     const route = request.method + ' /' + parts.slice(0, 2).join('/');
     try {
       if (parts[0] !== 'api') return json({ error: 'not found' }, 404);
+      if (route === 'POST /api/gardens' && parts.length === 2) {
+        if (await tooFast(env.NEW_GARDEN_LIMIT, request)) return slowDown();
+      } else if (request.method === 'POST' && parts[1] !== 'admin') {
+        if (await tooFast(env.WRITE_LIMIT, request)) return slowDown();
+      }
       if (parts.length === 2) {
-        if (route === 'POST /api/gardens') return await create(env);
+        if (route === 'POST /api/gardens') return await create(env, request);
         if (route === 'GET /api/me') return await me(env, request);
         if (route === 'POST /api/act') return await act(env, request);
         if (route === 'POST /api/revoke') return await revoke(env, request);

@@ -25,7 +25,7 @@
     $('w-name').textContent = p ? G.genome.nameOf(p.genome) : 'An empty garden';
     $('w-stage').textContent = p ? G.game.ageOf(p).name + (G.game.isDry(p) ? ' · dry' : ' · watered') : 'Nothing planted yet';
     $('w-dew').textContent = 'Dew ' + state.dew.toLocaleString();
-    $('w-water').disabled = !p;
+    $('w-water').disabled = !p || G.game.justWatered(p);
     G.render.single($('w-canvas'), p);
   }
 
@@ -82,7 +82,7 @@
         draw();
       } catch (e) {
         $('w-water').disabled = false;
-        $('w-water').textContent = 'Couldn\'t water. Try again';
+        $('w-water').textContent = G.api.tooFast(e) ? 'Too many tries. Wait a moment' : 'Couldn\'t water. Try again';
       }
     });
     draw();

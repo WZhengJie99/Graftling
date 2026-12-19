@@ -187,3 +187,7 @@ button.danger.solid { background: var(--danger-bg); }
 #acct-player > * + * { margin-top: 6px; }
 #acct-pid { flex: 1 1 auto; display: flex; align-items: center; min-height: 44px; padding: 0 12px; font: 600 16px ui-monospace, Consolas, monospace; letter-spacing: 0.06em; color: var(--chip-text); background: var(--well); border: 1px solid var(--border); border-radius: 8px; }
 #acct-pid-copy { flex: 0 0 auto; }
+
+/* Turnstile's check: only shows when Cloudflare needs a click. Fixed on the page, in flow inside a dialog. */
+body > .human-check { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10; }
+dialog > .human-check { display: flex; justify-content: center; margin-top: var(--gap); }

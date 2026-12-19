@@ -14,6 +14,18 @@ GOOGLE_CLIENT_ID = "58995778057-t53iddvtrsnjd21c030gvjldoel5tapo.apps.googleuser
 # Guest gardens (not signed in) are deleted after this many days without being opened.
 GUEST_DAYS = "7"
 
+# Per-IP rate limits, so a spammer can't burn the free daily database writes. period must be 10 or 60 (seconds).
+# namespace_id is any number unique within the Cloudflare account.
+[[ratelimits]]
+name = "NEW_GARDEN_LIMIT"
+namespace_id = "1001"
+simple = { limit = 3, period = 60 }
+
+[[ratelimits]]
+name = "WRITE_LIMIT"
+namespace_id = "1002"
+simple = { limit = 30, period = 10 }
+
 # Once a day: delete expired guest gardens.
 [triggers]
 crons = ["0 4 * * *"]

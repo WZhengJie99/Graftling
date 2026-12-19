@@ -53,7 +53,13 @@
         lost = true;
       }
     }
-    const out = await G.api.call('POST', '/api/gardens', {});
+    let out;
+    try {
+      out = await G.api.call('POST', '/api/gardens', { turnstile: G.human ? await G.human.token() : '' });
+    } catch (e) {
+      if (e.status === 403 && G.human) throw Object.assign(new Error(G.human.FAILED), { human: true, status: 403 });
+      throw e;
+    }
     key = { publicId: out.publicId, secret: out.secret };
     seenVisits = null;
     await G.store.put('remote', key);
@@ -147,6 +153,7 @@
     advanceAll() { if (state) rules.advanceState(state, now()); },
     ageOf: (p) => rules.ageOf(p, now()),
     isDry: (p) => rules.isDry(p, now()),
+    justWatered: (p) => rules.justWatered(p, now()),
     canPollinate: (p) => rules.canPollinate(p, now()),
     isOpen: (i) => rules.isOpen(state, i),
     trayMax: () => rules.trayMax(state),

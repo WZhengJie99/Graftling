@@ -19,9 +19,13 @@
     }
     let data = null;
     try { data = await res.json(); } catch (e) { data = null; }
-    if (!res.ok) throw Object.assign(new Error((data && data.error) || 'error ' + res.status), { status: res.status, data: data });
+    if (!res.ok) throw Object.assign(new Error(res.status === 429 ? TOO_FAST : (data && data.error) || 'error ' + res.status), { status: res.status, data: data });
     return data;
   }
 
-  G.api = { URL: API, enabled: !!API, call: call };
+  /* the server's per-IP rate limit (429) */
+  const tooFast = (e) => !!e && e.status === 429;
+  const TOO_FAST = 'That\'s a lot of requests at once. Wait a few seconds and try again.';
+
+  G.api = { URL: API, enabled: !!API, call: call, tooFast: tooFast, TOO_FAST: TOO_FAST };
 })(globalThis.G = globalThis.G || {});

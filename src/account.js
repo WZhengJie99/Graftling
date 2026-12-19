@@ -48,6 +48,7 @@
       out = await G.api.call('POST', '/api/auth/google', { credential: credential }, G.game.key && G.game.key.secret);
     } catch (e) {
       if (e.status === 409) throw new Error('This garden is already linked to a different Google account.');
+      if (G.api.tooFast(e)) throw new Error(G.api.TOO_FAST);
       throw new Error(e.offline ? 'Couldn\'t reach your garden. Check your connection and try again.' : 'Google sign-in didn\'t work. Try again.');
     }
     const who = Object.assign({ provider: 'google' }, claims(credential));
@@ -75,7 +76,7 @@
     try {
       await G.api.call('POST', '/api/delete', {}, G.game.key.secret);
     } catch (e) {
-      throw new Error(e.offline ? 'Couldn\'t reach your garden. Check your connection and try again.' : 'Deleting didn\'t work. Try again in a moment.');
+      throw new Error(G.api.tooFast(e) ? G.api.TOO_FAST : e.offline ? 'Couldn\'t reach your garden. Check your connection and try again.' : 'Deleting didn\'t work. Try again in a moment.');
     }
     await G.store.put('account', null);
     await G.game.startOver();

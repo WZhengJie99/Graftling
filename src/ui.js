@@ -18,7 +18,7 @@
   R = G.game.RULES;
   /* what each button does, shown under the buttons on hover/focus */
   ACT_HELP = {
-    water: 'Keeps it watered for ' + hrs(R.moistHours) + '. Dry plants grow at ' + pct(R.dryRate) + '% speed. Watering a dry plant gives +' + R.waterDew + ' dew.',
+    water: 'Keeps it watered for ' + hrs(R.moistHours) + '. Dry plants grow at ' + pct(R.dryRate) + '% speed. Watering a dry plant gives +' + R.waterDew + ' dew. You can water it again after ' + R.waterGapMinutes + ' min.',
     pollinate: 'Cross it with another flowering plant to get a hybrid seed. Both plants then rest ' + R.pollenMinutes + ' min.',
     remove: 'Dig it up as a seed, or compost it for dew.',
     dig: 'Back into your tray as a seed. It regrows exactly the same, but its age starts over.',
@@ -242,7 +242,7 @@
     const btn = (act, label, extra) => '<button data-act="' + act + '" aria-describedby="act-hint"' + (extra || '') + '>' + label + '</button>';
     const buttons = removing ?
       btn('dig', 'Dig up', G.game.state.seeds.length >= G.game.trayMax() ? ' disabled' : '') + btn('compost', 'Compost') + btn('cancel', 'Cancel') :
-      btn('water', 'Water', ' class="primary"') + btn('pollinate', pollenFrom === i ? 'Cancel' : 'Pollinate', G.game.canPollinate(p) ? '' : ' disabled') + btn('remove', 'Remove…');
+      (G.game.justWatered(p) ? btn('water', 'Just watered', ' class="primary" disabled') : btn('water', 'Water', ' class="primary"')) + btn('pollinate', pollenFrom === i ? 'Cancel' : 'Pollinate', G.game.canPollinate(p) ? '' : ' disabled') + btn('remove', 'Remove…');
     const featured = G.game.state.featured === p.id;
     return '<div class="panel-head"><h2>' + esc(G.genome.nameOf(g)) + '</h2><span class="head-tools">' + chip(C.rarityOf(g)) +
       '<button class="star' + (featured ? ' on' : '') + '" data-act="feature" aria-describedby="act-hint" aria-pressed="' + featured + '" aria-label="Show in your embed" title="' + (featured ? 'Shown in your embed' : 'Show in your embed') + '">' + (featured ? '★' : '☆') + '</button></span></div>' +
@@ -282,7 +282,7 @@
     const s = G.game.state, p = s.plots[selected], open = selected >= 0 && G.game.isOpen(selected);
     const age = p && G.game.ageOf(p);
     const dry = selected < 0 ? s.plots.filter((q) => q && G.game.isDry(q)).length : 0;
-    const sig = [selected, open, seedPick, pollenFrom, removing, s.seeds.length, s.featured, dry, p && p.id, age && age.name, p && Math.round(p.growth * 20), age && fmtAge(age.ms), p && waterText(p), p && G.game.canPollinate(p), !open && s.dew >= G.game.unlockCost(), !open && s.dew].join('|');
+    const sig = [selected, open, seedPick, pollenFrom, removing, s.seeds.length, s.featured, dry, p && p.id, age && age.name, p && Math.round(p.growth * 20), age && fmtAge(age.ms), p && waterText(p), p && G.game.justWatered(p), p && G.game.canPollinate(p), !open && s.dew >= G.game.unlockCost(), !open && s.dew].join('|');
     if (!force && sig === panelSig) return;
     panelSig = sig;
     $('plant-panel').innerHTML = selected < 0 ? overviewPanel() : !open ? lockedPanel() : p ? plantPanel(p, selected) : emptyPanel();
@@ -408,7 +408,7 @@
       if (r.lost) toast('Your guest garden was removed after ' + G.game.keepDays + ' days away, so here\'s a new one.');
       return true;
     } catch (e) {
-      block('Can\'t reach your garden', e.offline ? 'Check your connection, then try again. Your garden is safe on the server.' : 'The garden server had a problem. Try again in a moment.', true);
+      block('Can\'t reach your garden', G.api.tooFast(e) ? 'Too many new gardens were started from your network just now. Wait a minute, then try again.' : e.human ? e.message : e.offline ? 'Check your connection, then try again. Your garden is safe on the server.' : 'The garden server had a problem. Try again in a moment.', true);
       return false;
     }
   }
@@ -429,7 +429,7 @@
   function begin() {
     buildTexts();
     G.game.onChange((type, n) => {
-      if (type === 'error') { toast(failed() && G.game.status === 'offline' ? 'Couldn\'t reach your garden. Check your connection and try again.' : 'That didn\'t work. Try again in a moment.'); return; }
+      if (type === 'error') { toast(G.api.tooFast(n) ? G.api.TOO_FAST : failed() && G.game.status === 'offline' ? 'Couldn\'t reach your garden. Check your connection and try again.' : 'That didn\'t work. Try again in a moment.'); return; }
       if (type === 'replace') freshStart();
       if (type === 'gift') { toast('A gift! ' + n.join(', ') + (n.length === 1 ? ' is' : ' are') + ' in your seed tray.'); return; }
       renderAll();
